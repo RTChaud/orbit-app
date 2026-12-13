@@ -137,6 +137,7 @@ body {
 
 .header-back,
 .header-add,
+.header-home,
 .header-settings {
   flex-shrink: 0;
   width: 36px;
@@ -354,6 +355,40 @@ body {
 
 .item-row-delete:active {
   color: var(--danger);
+}
+
+.item-row-main.is-expandable {
+  cursor: pointer;
+}
+
+.item-row-description {
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.item-row-expand {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  padding: 2px;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  transition: transform 0.15s ease;
+}
+
+.item-row-expand svg {
+  width: 100%;
+  height: 100%;
+}
+
+.item-row.is-expanded .item-row-expand {
+  transform: rotate(180deg);
 }
 
 .item-row-repeat {

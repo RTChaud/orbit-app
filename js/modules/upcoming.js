@@ -20,6 +20,7 @@ const OrbitUpcomingModule = (() => {
         const row = OrbitUI.buildItemRow({
           name: item.name,
           subtext: OrbitUtils.formatDateTime(item) + (isRoutine ? " \u00b7 Routine" : ""),
+          description: isRoutine ? undefined : item.description,
           completed: false,
           onToggle: () => {
             if (isRoutine) {

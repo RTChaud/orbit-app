@@ -4,7 +4,7 @@
  * Shared, generic UI plumbing used by every module:
  *  - the notification permission banner (unchanged behaviour from v1)
  *  - a generic modal shell that modules put their own form markup into
- *  - a module screen header (back button + title + optional add button)
+ *  - a module screen header (back button + title + optional add button + Home)
  *
  * No module-specific markup lives here - that's in js/modules/*.js.
  */
@@ -86,11 +86,15 @@ const OrbitUI = (() => {
       addBtn.innerHTML = OrbitIcons.get("plus");
       addBtn.addEventListener("click", onAdd);
       headerEl.appendChild(addBtn);
-    } else {
-      const spacer = document.createElement("div");
-      spacer.className = "header-spacer";
-      headerEl.appendChild(spacer);
     }
+
+    // Always the last control, top right, on every module screen.
+    const homeBtn = document.createElement("button");
+    homeBtn.className = "icon-btn header-home";
+    homeBtn.setAttribute("aria-label", "Home");
+    homeBtn.innerHTML = OrbitIcons.get("home");
+    homeBtn.addEventListener("click", () => OrbitRouter.navigate("/"));
+    headerEl.appendChild(homeBtn);
   }
 
   function renderHomeHeader(headerEl, onSettings) {
@@ -134,7 +138,7 @@ const OrbitUI = (() => {
 
   // Standard row: checkbox, name, optional subtext, delete button.
   // onToggle/onDelete are optional - omit either to hide that control.
-  function buildItemRow({ name, subtext, completed, onToggle, onDelete, onRepeat }) {
+  function buildItemRow({ name, subtext, description, completed, onToggle, onDelete, onRepeat }) {
     const row = document.createElement("div");
     row.className = "item-row" + (completed ? " is-completed" : "");
 
@@ -160,6 +164,37 @@ const OrbitUI = (() => {
       main.appendChild(subEl);
     }
     row.appendChild(main);
+
+    // A row with a description can be tapped to show / hide it.
+    const descriptionText = typeof description === "string" ? description.trim() : "";
+    if (descriptionText) {
+      const descEl = document.createElement("p");
+      descEl.className = "item-row-description";
+      descEl.textContent = descriptionText;
+      descEl.hidden = true;
+      main.appendChild(descEl);
+      main.classList.add("is-expandable");
+
+      const expandBtn = document.createElement("button");
+      expandBtn.className = "item-row-expand";
+      expandBtn.setAttribute("aria-expanded", "false");
+      expandBtn.setAttribute("aria-label", `Show description of ${name}`);
+      expandBtn.innerHTML = OrbitIcons.get("chevron");
+
+      const toggle = () => {
+        const open = descEl.hidden;
+        descEl.hidden = !open;
+        row.classList.toggle("is-expanded", open);
+        expandBtn.setAttribute("aria-expanded", String(open));
+        expandBtn.setAttribute(
+          "aria-label",
+          `${open ? "Hide" : "Show"} description of ${name}`
+        );
+      };
+      main.addEventListener("click", toggle);
+      expandBtn.addEventListener("click", toggle);
+      row.appendChild(expandBtn);
+    }
 
     if (onRepeat) {
       const repeatBtn = document.createElement("button");

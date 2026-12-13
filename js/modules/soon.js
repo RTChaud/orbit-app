@@ -73,6 +73,7 @@ const OrbitSoonModule = (() => {
           name: item.name,
           subtext:
             OrbitUtils.formatRelativeDuration(remaining) + (isRoutine ? " \u00b7 Routine" : ""),
+          description: isRoutine ? undefined : item.description,
           completed: false,
           // A routine occurrence is completed like any task (the routine
           // then moves to its next occurrence); the index makes a repeated
