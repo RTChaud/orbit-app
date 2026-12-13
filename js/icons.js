@@ -20,6 +20,7 @@ const OrbitIcons = (() => {
     calendar: `<svg viewBox="0 0 24 24" ${stroke}><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>`,
     waiting: `<svg viewBox="0 0 24 24" ${stroke}><path d="M6 3h12M6 21h12M8 3c0 4 8 4 8 8s-8 4-8 8M16 3c0 4-8 4-8 8s8 4 8 8"/></svg>`,
 
+    repeat: `<svg viewBox="0 0 24 24" ${stroke}><path d="M20 4v6h-6"/><path d="M19.4 15a8 8 0 1 1-1.9-8.3L20 10"/></svg>`,
     back: `<svg viewBox="0 0 24 24" ${stroke}><path d="M15 5l-7 7 7 7"/></svg>`,
     plus: `<svg viewBox="0 0 24 24" ${stroke}><path d="M12 5v14M5 12h14"/></svg>`,
     close: `<svg viewBox="0 0 24 24" ${stroke}><path d="M6 6l12 12M18 6L6 18"/></svg>`,

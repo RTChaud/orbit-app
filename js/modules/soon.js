@@ -14,6 +14,47 @@
  */
 
 const OrbitSoonModule = (() => {
+  // How long a Soon task was set for: its due time minus when it was
+  // created (that is exactly what the add form did). Works for tasks made
+  // before the Repeat button existed, so nothing needs to be stored. If
+  // that ever gives nothing sensible, the last duration remembered for
+  // that name is used.
+  function durationMinutesOf(item) {
+    const minutes = Math.round((item.dueAt - item.createdAt) / 60000);
+    if (minutes >= 1) return minutes;
+    const remembered = OrbitSuggestions.getAll("soon").find(
+      (s) => s.name.toLowerCase() === item.name.toLowerCase()
+    );
+    return remembered && remembered.durationMinutes >= 1 ? remembered.durationMinutes : null;
+  }
+
+  // Repeat = finish this task and start the same one again, from now, for
+  // the same length of time. It is the tick plus a new task in one tap
+  // (batches of washing: finish one, start the next). The old reminder is
+  // cancelled, so only the new one will notify. A second tap on a row that
+  // has already been repeated does nothing.
+  function repeatItem(itemId) {
+    const current = OrbitItems.get(itemId);
+    if (!current || current.completed || current.type !== "soon") return;
+
+    const minutes = durationMinutesOf(current);
+    if (!minutes) return;
+
+    OrbitReminders.cancelItem(current.id);
+    OrbitItems.complete(current.id);
+
+    const next = OrbitItems.create({
+      type: "soon",
+      name: current.name,
+      dueAt: Date.now() + minutes * 60 * 1000,
+      hasTime: true,
+    });
+    OrbitReminders.scheduleItem(next);
+
+    OrbitUI.showToast(`${current.name} restarted \u00b7 ${OrbitUtils.formatMinutesDuration(minutes)}`);
+    OrbitRouter.renderCurrent();
+  }
+
   function render(root, header) {
     OrbitUI.renderModuleHeader(header, "Soon", openAddForm, openSuggestionsModal);
 
@@ -46,6 +87,8 @@ const OrbitSoonModule = (() => {
             }
             OrbitRouter.renderCurrent();
           },
+          // Only tasks made in Soon have a length to restart.
+          onRepeat: item.type === "soon" ? () => repeatItem(item.id) : undefined,
           // Deleting from here would delete the whole routine, so routine
           // occurrences don't offer it.
           onDelete: isRoutine

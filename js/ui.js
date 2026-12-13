@@ -134,7 +134,7 @@ const OrbitUI = (() => {
 
   // Standard row: checkbox, name, optional subtext, delete button.
   // onToggle/onDelete are optional - omit either to hide that control.
-  function buildItemRow({ name, subtext, completed, onToggle, onDelete }) {
+  function buildItemRow({ name, subtext, completed, onToggle, onDelete, onRepeat }) {
     const row = document.createElement("div");
     row.className = "item-row" + (completed ? " is-completed" : "");
 
@@ -160,6 +160,15 @@ const OrbitUI = (() => {
       main.appendChild(subEl);
     }
     row.appendChild(main);
+
+    if (onRepeat) {
+      const repeatBtn = document.createElement("button");
+      repeatBtn.className = "item-row-repeat";
+      repeatBtn.setAttribute("aria-label", `Repeat ${name}`);
+      repeatBtn.innerHTML = OrbitIcons.get("repeat");
+      repeatBtn.addEventListener("click", onRepeat);
+      row.appendChild(repeatBtn);
+    }
 
     if (onDelete) {
       const deleteBtn = document.createElement("button");

@@ -12,7 +12,7 @@
  * right time. See README.md.
  */
 
-const CACHE_NAME = "orbit-shell-v30";
+const CACHE_NAME = "orbit-shell-v31";
 const APP_SHELL = [
   "./",
   "./index.html",

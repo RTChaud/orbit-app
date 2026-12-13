@@ -356,6 +356,25 @@ body {
   color: var(--danger);
 }
 
+.item-row-repeat {
+  background: none;
+  border: none;
+  color: var(--accent);
+  padding: 3px;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+}
+
+.item-row-repeat svg {
+  width: 100%;
+  height: 100%;
+}
+
+.item-row-repeat:active {
+  opacity: 0.6;
+}
+
 .item-row-secondary-action {
   background: none;
   border: none;
