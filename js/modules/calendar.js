@@ -3,7 +3,8 @@
  *
  * Read-only for now - no direct creation here. Every dated item (any
  * type) is pulled straight from OrbitItems for the current week; nothing
- * is duplicated into a separate calendar record.
+ * is duplicated into a separate calendar record. An item with an end date
+ * is listed on every day it covers.
  */
 
 const OrbitCalendarModule = (() => {
@@ -13,15 +14,29 @@ const OrbitCalendarModule = (() => {
     OrbitUI.renderModuleHeader(header, "Calendar", null);
 
     const today = OrbitUtils.startOfDay(Date.now());
-    // Week starts on the most recent Sunday.
-    const weekStart = today - new Date(today).getDay() * DAY_MS;
+    // Week starts on the most recent Sunday. Days are built from calendar
+    // dates (not by adding 24h), so a clock change can't shift a day.
+    const todayDate = new Date(today);
+    const weekStartDate = new Date(
+      todayDate.getFullYear(),
+      todayDate.getMonth(),
+      todayDate.getDate() - todayDate.getDay()
+    );
 
     const container = document.createElement("div");
     container.className = "calendar-week";
 
     for (let i = 0; i < 7; i++) {
-      const dayStart = weekStart + i * DAY_MS;
-      const dayEnd = dayStart + DAY_MS;
+      const dayStart = new Date(
+        weekStartDate.getFullYear(),
+        weekStartDate.getMonth(),
+        weekStartDate.getDate() + i
+      ).getTime();
+      const dayEnd = new Date(
+        weekStartDate.getFullYear(),
+        weekStartDate.getMonth(),
+        weekStartDate.getDate() + i + 1
+      ).getTime();
       const items = OrbitItems.getItemsInRange(dayStart, dayEnd);
 
       const dayBlock = document.createElement("div");
@@ -41,8 +56,18 @@ const OrbitCalendarModule = (() => {
         items.forEach((item) => {
           const row = document.createElement("p");
           row.className = "calendar-item";
-          const time = item.hasTime ? `${OrbitUtils.formatTime(item.dueAt)} ` : "";
-          row.textContent = `${time}${item.name}`;
+          const span = OrbitUtils.daySpan(item);
+          const startsToday = OrbitUtils.startOfDay(item.dueAt) === dayStart;
+          // The time belongs to the day it starts; the other days of a
+          // multi-day item just say which day of it this is.
+          const time = item.hasTime && startsToday ? `${OrbitUtils.formatTime(item.dueAt)} ` : "";
+          let text = `${time}${item.name}`;
+          if (span > 1) {
+            const dayNumber = OrbitUtils.daysBetween(item.dueAt, dayStart) + 1;
+            text += ` (day ${dayNumber} of ${span})`;
+            row.classList.add("is-multiday");
+          }
+          row.textContent = text;
           dayBlock.appendChild(row);
         });
       }

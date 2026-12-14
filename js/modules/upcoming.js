@@ -19,7 +19,12 @@ const OrbitUpcomingModule = (() => {
         const isRoutine = item.type === "routine";
         const row = OrbitUI.buildItemRow({
           name: item.name,
-          subtext: OrbitUtils.formatDateTime(item) + (isRoutine ? " \u00b7 Routine" : ""),
+          subtext:
+            OrbitUtils.formatDateTime(item) +
+            (typeof item.endAt === "number" && OrbitUtils.daySpan(item) > 1
+              ? ` \u2192 ${OrbitUtils.formatDateOnly(item.endAt)}`
+              : "") +
+            (isRoutine ? " \u00b7 Routine" : ""),
           description: isRoutine ? undefined : item.description,
           completed: false,
           onToggle: () => {
@@ -67,6 +72,10 @@ const OrbitUpcomingModule = (() => {
     const timeInput = document.createElement("input");
     timeInput.type = "time";
 
+    // Optional: for something that runs over several days.
+    const endInput = document.createElement("input");
+    endInput.type = "date";
+
     const error = document.createElement("p");
     error.className = "form-error";
     error.hidden = true;
@@ -92,6 +101,7 @@ const OrbitUpcomingModule = (() => {
     dateRow.appendChild(OrbitUI.buildField("Date", dateInput));
     dateRow.appendChild(OrbitUI.buildField("Time", timeInput));
     form.appendChild(dateRow);
+    form.appendChild(OrbitUI.buildField("End date (optional)", endInput));
     form.appendChild(error);
     form.appendChild(actions);
 
@@ -110,14 +120,25 @@ const OrbitUpcomingModule = (() => {
         return;
       }
 
+      if (endInput.value && endInput.value < dateInput.value) {
+        error.textContent = "The end date can't be before the start date.";
+        error.hidden = false;
+        return;
+      }
+
       const { timestamp, hasTime } = OrbitUtils.combineDateTime(dateInput.value, timeInput.value);
-      const item = OrbitItems.create({
+      const fields = {
         type: "upcoming",
         name,
         description: descInput.value.trim(),
         dueAt: timestamp,
         hasTime,
-      });
+      };
+      // Same day as the start (or none) is just an ordinary one-day item.
+      if (endInput.value && endInput.value > dateInput.value) {
+        fields.endAt = OrbitUtils.endOfDateStr(endInput.value);
+      }
+      const item = OrbitItems.create(fields);
       OrbitReminders.scheduleItem(item);
 
       OrbitUI.closeModal();

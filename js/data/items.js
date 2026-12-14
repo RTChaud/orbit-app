@@ -16,6 +16,8 @@
  *   completed, completedAt,
  *   notified,               // local (foreground) notification already fired
  *   createdAt,
+ *   endAt,                  // optional: last moment of the last day, for an
+ *                           // item that spans several days (Upcoming 'End date')
  * }
  *
  * A Routine is the same item, plus (all managed by data/routines.js):
@@ -143,10 +145,16 @@ const OrbitItems = (() => {
       });
   }
 
-  // All dated items falling within [startMs, endMs) - used by Calendar.
+  // All dated items that fall within [startMs, endMs) - used by Calendar.
+  // An item that spans several days (it has an endAt) counts for every day
+  // from its start to its end, wherever the range sits relative to them.
   function getItemsInRange(startMs, endMs) {
     return getAll()
-      .filter((i) => isActive(i) && i.dueAt >= startMs && i.dueAt < endMs)
+      .filter((i) => {
+        if (!isActive(i) || i.dueAt >= endMs) return false;
+        const lastMoment = typeof i.endAt === "number" ? Math.max(i.endAt, i.dueAt) : i.dueAt;
+        return lastMoment >= startMs;
+      })
       .sort((a, b) => a.dueAt - b.dueAt);
   }
 

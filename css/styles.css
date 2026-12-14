@@ -498,6 +498,11 @@ body {
   font-size: 0.9rem;
 }
 
+.calendar-item.is-multiday {
+  padding-left: 8px;
+  border-left: 2px solid var(--accent);
+}
+
 /* Buttons */
 
 .btn {

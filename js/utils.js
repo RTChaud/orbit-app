@@ -52,6 +52,39 @@ const OrbitUtils = (() => {
     return `${datePart}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
 
+  // Last millisecond of the (local) day a "YYYY-MM-DD" string names.
+  function endOfDateStr(dateStr) {
+    const [year, month, day] = dateStr.split("-").map(Number);
+    return new Date(year, month - 1, day, 23, 59, 59, 999).getTime();
+  }
+
+  // "Fri 22 Aug" - the date only, whatever the item's time.
+  function formatDateOnly(ms) {
+    return new Date(ms).toLocaleDateString(undefined, {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+    });
+  }
+
+  // Whole calendar days from the date of `fromMs` to the date of `toMs`
+  // (0 = same day). Counted by date, so a clock change can't skew it.
+  function daysBetween(fromMs, toMs) {
+    const a = new Date(fromMs);
+    const b = new Date(toMs);
+    return Math.round(
+      (Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) -
+        Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) /
+        86400000
+    );
+  }
+
+  // How many calendar days an item covers (1 for an ordinary item).
+  function daySpan(item) {
+    if (typeof item.endAt !== "number") return 1;
+    return Math.max(1, daysBetween(item.dueAt, item.endAt) + 1);
+  }
+
   function formatTime(ms) {
     const d = new Date(ms);
     return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -95,6 +128,10 @@ const OrbitUtils = (() => {
     formatRelativeDuration,
     formatMinutesDuration,
     formatDateTime,
+    endOfDateStr,
+    formatDateOnly,
+    daysBetween,
+    daySpan,
     formatTime,
     formatDayHeader,
     combineDateTime,
